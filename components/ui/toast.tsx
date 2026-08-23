@@ -2,11 +2,12 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
-type Toast = { id: number; message: string; tone: "success" | "error" };
+type Toast = { id: number; message: string; tone: "success" | "error" | "info" };
 
 type ToastContextValue = {
   success: (message: string) => void;
   error: (message: string) => void;
+  info: (message: string) => void;
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -29,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ success: push("success"), error: push("error") }),
+    () => ({ success: push("success"), error: push("error"), info: push("info") }),
     [push],
   );
 

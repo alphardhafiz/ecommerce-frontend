@@ -24,6 +24,18 @@ export type ProductListResponse = {
   meta: ProductMeta;
 };
 
+export type ProductDetail = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  stock: number;
+  in_stock: boolean;
+  is_active: boolean;
+  category: { id: string; name: string } | null;
+  images: { id: string; url: string; is_primary: boolean; order: number }[];
+};
+
 // State listing seluruhnya dari URL (PRD §K) — query string adalah
 // sumber kebenaran tunggal.
 export type ProductQuery = {
@@ -57,10 +69,11 @@ async function fetchFeaturedProducts(): Promise<ProductSummary[]> {
 }
 
 async function fetchProducts(query: ProductQuery): Promise<ProductListResponse> {
-  // limit=8 agar pagination terlihat dengan stok katalog kecil (12 item saat ini).
+  // limit=9 = 3 baris penuh × 3 kolom (grid listing); dengan 12 produk aktif
+  // otomatis 2 halaman (9+3) jadi pagination terlihat.
   const qs = buildProductQueryString(query).slice(1); // tanpa "?"
   return api.getRaw<ProductListResponse>(
-    `/api/products?limit=8${qs ? `&${qs}` : ""}`,
+    `/api/products?limit=9${qs ? `&${qs}` : ""}`,
   );
 }
 
@@ -79,5 +92,19 @@ export function useProducts(query: ProductQuery) {
   return useQuery({
     queryKey: ["products", query],
     queryFn: () => fetchProducts(query),
+  });
+}
+
+async function fetchProductDetail(id: string): Promise<ProductDetail> {
+  return api.get<ProductDetail>(`/api/products/${id}`);
+}
+
+export function useProductDetail(id: string) {
+  // retry: 0 — 404 (PRODUCT_NOT_FOUND) tidak perlu diulang; error state
+  // menyediakan tombol coba lagi manual.
+  return useQuery({
+    queryKey: ["product", id],
+    queryFn: () => fetchProductDetail(id),
+    retry: 0,
   });
 }
