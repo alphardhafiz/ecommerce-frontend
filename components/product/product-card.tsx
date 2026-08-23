@@ -27,7 +27,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             src={product.primary_image}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-102 motion-reduce:transition-none"
           />
         ) : (
           <div className="h-full w-full bg-taupe/30" />

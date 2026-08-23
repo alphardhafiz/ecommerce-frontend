@@ -182,7 +182,7 @@ export function ProductListing({ initialParams }: { initialParams: ProductQuery 
           {products.isLoading && (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="aspect-[3/4]" />
+                <Skeleton key={i} className="aspect-3/4" />
               ))}
             </div>
           )}
