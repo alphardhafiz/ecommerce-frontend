@@ -123,4 +123,49 @@ describe("ProductListing", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hapus filter" }));
     expect(replaceMock).toHaveBeenCalledWith("/products");
   });
+
+  it("shows category error with retry in sidebar", async () => {
+    let catCalls = 0;
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/categories")) {
+        catCalls++;
+        if (catCalls <= 2) {
+          return Promise.reject(new TypeError("fetch failed"));
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: [category("c1", "Buku Tulis & Notebook")],
+            meta: null,
+          }),
+        });
+      }
+      if (url.includes("/products")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: [product("p1", "Buku Kas A5", 89000)],
+            meta: { page: 1, limit: 9, total: 1, total_pages: 1 },
+          }),
+        });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
+    });
+
+    renderListing();
+
+    expect(
+      await screen.findByText("Kategori gagal dimuat.", {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Coba lagi" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Buku Tulis & Notebook" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+  });
 });

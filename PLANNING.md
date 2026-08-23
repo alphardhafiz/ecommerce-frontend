@@ -37,7 +37,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 - [x] Halaman Home (hero, kategori, featured products)
 - [x] Halaman Product Listing (filter sidebar, sort dropdown, pagination — semua di URL query string, PRD §K)
 - [x] Halaman Product Detail (galeri, add-to-cart, wishlist button)
-- [ ] Komponen Skeleton + empty + error state per PRD §J
+- [x] Komponen Skeleton + empty + error state per PRD §J
 
 **DoD (PRD §U.3 + §J):** user bisa browse, search, filter, sort produk.
 

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Home from "./page";
 import { QueryProvider } from "@/components/query-provider";
 import { setAuthCallbacks, setTokenGetter } from "@/lib/api";
@@ -134,5 +134,47 @@ describe("Home", () => {
     renderHome();
 
     expect(await screen.findByText("Belum ada produk")).toBeInTheDocument();
+  });
+
+  it("shows category error with retry on home", async () => {
+    let catCalls = 0;
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/categories")) {
+        catCalls++;
+        if (catCalls <= 2) {
+          return Promise.reject(new TypeError("fetch failed"));
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: [category("c1", "Buku Tulis & Notebook")],
+            meta: null,
+          }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          data: [],
+          meta: { page: 1, limit: 8, total: 0, total_pages: 0 },
+        }),
+      });
+    });
+
+    renderHome();
+
+    expect(
+      await screen.findByText("Kategori gagal dimuat.", {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Coba lagi" }));
+
+    expect(
+      await screen.findByRole("link", { name: "Buku Tulis & Notebook" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
   });
 });

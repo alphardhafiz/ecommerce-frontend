@@ -69,6 +69,18 @@ export function ProductListing({ initialParams }: { initialParams: ProductQuery 
                 Semua
               </button>
               {categories.isLoading && <Skeleton className="h-5 w-32" />}
+              {categories.isError && (
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm text-error">Kategori gagal dimuat.</p>
+                  <button
+                    type="button"
+                    onClick={() => void categories.refetch()}
+                    className="self-start text-sm font-medium text-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
+                  >
+                    Coba lagi
+                  </button>
+                </div>
+              )}
               {categories.data?.map((c) => (
                 <button
                   key={c.id}
