@@ -4,6 +4,12 @@ import { AuthProvider } from "@/contexts/auth";
 import { setAuthCallbacks, setTokenGetter } from "@/lib/api";
 
 const fetchMock = jest.fn();
+const replaceMock = jest.fn();
+const pushMock = jest.fn();
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: replaceMock, push: pushMock }),
+}));
 
 function sessionResponse() {
   return {
@@ -46,6 +52,8 @@ describe("SiteHeader auth state", () => {
   beforeEach(() => {
     fetchMock.mockReset();
     global.fetch = fetchMock as unknown as typeof fetch;
+    replaceMock.mockClear();
+    pushMock.mockClear();
     setTokenGetter(null);
     setAuthCallbacks({});
   });
@@ -105,5 +113,17 @@ describe("SiteHeader auth state", () => {
     expect(screen.queryByRole("link", { name: "Daftar" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Keluar" })).not.toBeInTheDocument();
     expect(screen.queryByText("Budi")).not.toBeInTheDocument();
+  });
+
+  it("submits search to product listing URL", () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+
+    renderHeader();
+    fireEvent.change(screen.getByLabelText("Cari produk"), {
+      target: { value: "pensil kayu" },
+    });
+    fireEvent.submit(screen.getByRole("search"));
+
+    expect(pushMock).toHaveBeenCalledWith("/products?search=pensil%20kayu");
   });
 });

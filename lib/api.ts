@@ -116,6 +116,7 @@ async function request<T>(
   path: string,
   init: RequestInit = {},
   retried = false,
+  unwrap = true,
 ): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
@@ -154,7 +155,7 @@ async function request<T>(
         throw err;
       }
       // Retry sekali dengan access token baru (header Authorization di-refresh).
-      return request<T>(path, init, true);
+      return request<T>(path, init, true, unwrap);
     }
     throw err;
   }
@@ -163,12 +164,14 @@ async function request<T>(
     throw await toApiError(res);
   }
 
-  // ponytail: unwrap `data`; `meta` (pagination) dibaca caller bila perlu nanti.
-  return ((await res.json()) as { data: T }).data;
+  const body = (await res.json()) as { data: T };
+  return unwrap ? body.data : (body as unknown as T);
 }
 
 export const api = {
   get: <T>(path: string) => request<T>(path),
+  // Response utuh (termasuk meta pagination) — untuk endpoint list.
+  getRaw: <T>(path: string) => request<T>(path, {}, false, false),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: "POST", body: JSON.stringify(body) }),
   patch: <T>(path: string, body?: unknown) =>

@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth";
 import { buttonClasses } from "./ui/button";
 import { Input } from "./ui/input";
 
 export function SiteHeader() {
+  const router = useRouter();
   const { user, status, logout } = useAuth();
 
   return (
@@ -14,9 +16,19 @@ export function SiteHeader() {
         <Link href="/" className="font-display text-2xl text-ink">
           Ledger <span className="italic">&</span> Tag
         </Link>
-        <div className="ml-auto hidden max-w-xs flex-1 sm:block">
-          <Input aria-label="Cari produk" placeholder="Cari produk…" />
-        </div>
+        <form
+          role="search"
+          className="ml-auto hidden max-w-xs flex-1 sm:block"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = new FormData(e.currentTarget).get("search");
+            router.push(
+              q ? `/products?search=${encodeURIComponent(String(q))}` : "/products",
+            );
+          }}
+        >
+          <Input name="search" aria-label="Cari produk" placeholder="Cari produk…" />
+        </form>
         <nav className="flex items-center gap-2" aria-label="Akun">
           <Link
             href="/cart"
