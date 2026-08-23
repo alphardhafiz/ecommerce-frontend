@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Public_Sans } from "next/font/google";
 import { AuthProvider } from "@/contexts/auth";
+import { QueryProvider } from "@/components/query-provider";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${fraunces.variable} ${publicSans.variable} ${plexMono.variable} antialiased`}
     >
       <body className="flex min-h-dvh flex-col">
-        <AuthProvider>{children}</AuthProvider>
+        <QueryProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );
