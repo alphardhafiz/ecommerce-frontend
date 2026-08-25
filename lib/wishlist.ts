@@ -10,6 +10,7 @@ export type WishlistItem = {
   stock: number;
   in_stock: boolean;
   is_active: boolean;
+  primary_image: string | null;
   added_at: string;
 };
 
@@ -17,8 +18,21 @@ async function fetchWishlist(): Promise<WishlistItem[]> {
   return api.get<WishlistItem[]>("/api/wishlist");
 }
 
-export function useWishlist() {
-  return useQuery({ queryKey: ["wishlist"], queryFn: fetchWishlist });
+export function useWishlist(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ["wishlist"],
+    queryFn: fetchWishlist,
+    enabled: options?.enabled,
+  });
+}
+
+export function useAddToWishlist() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (productId: string) =>
+      api.post("/api/wishlist", { product_id: productId }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
+  });
 }
 
 export function useRemoveFromWishlist() {

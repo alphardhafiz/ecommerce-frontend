@@ -19,6 +19,7 @@ function item(id: string, name: string, overrides: Record<string, unknown> = {})
     stock: 5,
     in_stock: true,
     is_active: true,
+    primary_image: null,
     added_at: "2026-08-24T10:00:00Z",
     ...overrides,
   };
@@ -69,6 +70,14 @@ describe("WishlistGrid", () => {
     const card = await screen.findByRole("link", { name: /Buku Kas A5/ });
     expect(card).toHaveAttribute("href", "/products/p1");
     expect(screen.getByText("Rp 89.000")).toBeInTheDocument();
+  });
+
+  it("renders primary image when provided", async () => {
+    mockApi([item("p1", "Buku Kas A5", { primary_image: "https://x/img.jpg" })]);
+    renderGrid();
+
+    const img = (await screen.findByAltText("Buku Kas A5")) as HTMLImageElement;
+    expect(img.src).toContain("img.jpg");
   });
 
   it("shows out-of-stock indicator", async () => {

@@ -37,7 +37,7 @@ function WishlistCard({
         onClick={onRemove}
         disabled={removing}
         aria-label={`Hapus ${item.product_name} dari wishlist`}
-        className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-sm text-taupe-dark transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp disabled:opacity-40"
+        className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-sm border border-taupe bg-paper text-taupe-dark transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp disabled:opacity-40"
       >
         <svg
           width="16"
@@ -58,10 +58,21 @@ function WishlistCard({
         className="group block transition-colors hover:border-stamp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
       >
         <div className="flex aspect-square items-center justify-center overflow-hidden bg-taupe/30">
-          {/* ponytail: payload wishlist tanpa gambar — monogram sebagai placeholder */}
-          <span className="font-display text-5xl text-taupe-dark">
-            {item.product_name.charAt(0)}
-          </span>
+          {item.primary_image ? (
+            // ponytail: plain <img> — host remote (Supabase) tak ada di
+            // next/image remotePatterns (sama dengan ProductCard).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={item.primary_image}
+              alt={item.product_name}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="font-display text-5xl text-taupe-dark">
+              {item.product_name.charAt(0)}
+            </span>
+          )}
         </div>
         <div className="mt-3 border-t border-dashed border-taupe pt-3">
           <h3 className="text-[15px] font-semibold leading-snug text-ink">

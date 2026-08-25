@@ -27,6 +27,15 @@ export function useCart() {
   return useQuery({ queryKey: ["cart"], queryFn: fetchCart });
 }
 
+export function useAddToCart() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, quantity }: { productId: string; quantity: number }) =>
+      api.post("/api/cart/items", { product_id: productId, quantity }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
+  });
+}
+
 export function useUpdateCartQuantity() {
   const queryClient = useQueryClient();
   return useMutation({

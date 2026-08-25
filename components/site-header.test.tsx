@@ -115,6 +115,21 @@ describe("SiteHeader auth state", () => {
     expect(screen.queryByText("Budi")).not.toBeInTheDocument();
   });
 
+  it("shows wishlist and cart links", async () => {
+    fetchMock.mockResolvedValueOnce(anonymousResponse() as Response);
+
+    renderHeader();
+
+    expect(await screen.findByRole("link", { name: "Wishlist" })).toHaveAttribute(
+      "href",
+      "/wishlist",
+    );
+    expect(screen.getByRole("link", { name: "Keranjang" })).toHaveAttribute(
+      "href",
+      "/cart",
+    );
+  });
+
   it("submits search to product listing URL", () => {
     fetchMock.mockReturnValue(new Promise(() => {}));
 

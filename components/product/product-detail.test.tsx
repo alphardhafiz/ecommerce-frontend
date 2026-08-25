@@ -127,16 +127,140 @@ describe("ProductDetail", () => {
     expect(pushMock).toHaveBeenCalledWith("/login");
   });
 
-  it("shows placeholder info toast when authenticated", async () => {
+  it("posts add-to-cart and shows success toast when authenticated", async () => {
     renderDetail(detailResponse(), sessionResponse());
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/auth/refresh")) return Promise.resolve(sessionResponse() as Response);
+      // resolve lambat: tombol baru tampil setelah auth hydrate selesai,
+      // agar klik tidak jatuh pada state anonymous (race effects).
+      if (url.includes("/api/products/")) {
+        return new Promise((resolve) => setTimeout(() => resolve(detailResponse() as Response), 10));
+      }
+      if (url.includes("/api/cart/items")) {
+        return Promise.resolve({
+          ok: true,
+          status: 201,
+          json: async () => ({ success: true, data: { cart_id: "c1" } }),
+        });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
+    });
 
     fireEvent.click(
       await screen.findByRole("button", { name: "Tambah ke keranjang" }),
     );
+
     expect(
-      await screen.findByText("Keranjang akan tersedia di fase berikutnya."),
+      await screen.findByText("Ditambahkan ke keranjang."),
     ).toBeInTheDocument();
     expect(pushMock).not.toHaveBeenCalled();
+    const addCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/cart/items"),
+    );
+    expect(addCall).toBeTruthy();
+    expect(JSON.parse(String(addCall?.[1]?.body))).toEqual({
+      product_id: "p1",
+      quantity: 1,
+    });
+  });
+
+  it("posts wishlist and shows info toast on duplicate (409)", async () => {
+    renderDetail(detailResponse(), sessionResponse());
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes("/auth/refresh")) return Promise.resolve(sessionResponse() as Response);
+      if (url.includes("/api/products/")) {
+        return new Promise((resolve) => setTimeout(() => resolve(detailResponse() as Response), 10));
+      }
+      if (url.includes("/api/wishlist") && init?.method === "POST") {
+        return Promise.resolve({
+          ok: false,
+          status: 409,
+          json: async () => ({
+            success: false,
+            code: "PRODUCT_ALREADY_IN_WISHLIST",
+            message: "Product already in wishlist",
+            errors: [],
+          }),
+        });
+      }
+      if (url.includes("/api/wishlist")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ success: true, data: [] }),
+        });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
+    });
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Tambahkan ke wishlist" }),
+    );
+
+    expect(
+      await screen.findByText("Sudah ada di wishlist."),
+    ).toBeInTheDocument();
+    const addCall = fetchMock.mock.calls.find(
+      ([url, init]) =>
+        String(url).includes("/api/wishlist") && init?.method === "POST",
+    );
+    expect(addCall).toBeTruthy();
+    expect(JSON.parse(String(addCall?.[1]?.body))).toEqual({
+      product_id: "p1",
+    });
+  });
+
+  it("shows Di wishlist state and removes on click when already saved", async () => {
+    renderDetail(detailResponse(), sessionResponse());
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes("/auth/refresh")) return Promise.resolve(sessionResponse() as Response);
+      if (url.includes("/api/products/")) {
+        return new Promise((resolve) => setTimeout(() => resolve(detailResponse() as Response), 10));
+      }
+      if (url.includes("/api/wishlist") && init?.method === "DELETE") {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ success: true, data: null }),
+        });
+      }
+      if (url.includes("/api/wishlist")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: [
+              {
+                product_id: "p1",
+                product_name: "Buku Kas A5",
+                price: 89000,
+                stock: 12,
+                in_stock: true,
+                is_active: true,
+                primary_image: null,
+                added_at: "2026-08-24T10:00:00Z",
+              },
+            ],
+          }),
+        });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
+    });
+
+    const button = await screen.findByRole("button", { name: "Hapus dari wishlist" });
+    expect(button).toHaveTextContent("Di wishlist");
+    expect(button).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(button);
+
+    expect(
+      await screen.findByText("Dihapus dari wishlist."),
+    ).toBeInTheDocument();
+    const delCall = fetchMock.mock.calls.find(
+      ([url, init]) => String(url).includes("/api/wishlist") && init?.method === "DELETE",
+    );
+    expect(delCall).toBeTruthy();
   });
 
   it("switches main image when thumbnail clicked", async () => {

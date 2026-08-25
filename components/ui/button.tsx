@@ -1,12 +1,14 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "saved";
 };
 
 const styles = {
   primary: "bg-stamp text-paper hover:bg-stamp-dark",
   secondary: "border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper",
+  // State aktif wishlist: tinta cap (DESIGN §5 — stamp untuk status penting).
+  saved: "border border-stamp bg-stamp/10 text-stamp hover:bg-stamp/20 hover:text-stamp",
 } as const;
 
 type ButtonVariant = keyof typeof styles;

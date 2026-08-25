@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProductDetail } from "@/lib/products";
+import { useAddToCart } from "@/lib/cart";
+import { useAddToWishlist, useRemoveFromWishlist, useWishlist } from "@/lib/wishlist";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/contexts/auth";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -17,6 +20,12 @@ export function ProductDetail({ productId }: { productId: string }) {
   const toast = useToast();
   const { user } = useAuth();
   const { data: product, isLoading, isError, refetch } = useProductDetail(productId);
+  const addToCart = useAddToCart();
+  const addToWishlist = useAddToWishlist();
+  const removeFromWishlist = useRemoveFromWishlist();
+  // Keanggotaan wishlist ditentukan dari query wishlist (source of truth
+  // backend, PRD §C.5) — hanya dipanggil saat login.
+  const { data: wishlist } = useWishlist({ enabled: !!user });
   const [activeImage, setActiveImage] = useState(0);
 
   if (isLoading) {
@@ -49,15 +58,29 @@ export function ProductDetail({ productId }: { productId: string }) {
   const soldOut = !product.in_stock;
   const images = product.images;
   const mainImage = images[activeImage] ?? images[0];
+  // ponytail: const lokal agar narrowing tipe product bertahan di dalam
+  // function declaration (hoisting me-reset narrowing variabel luar).
+  const pid = product.id;
+  const inWishlist = wishlist?.some((i) => i.product_id === pid) ?? false;
 
   function handleCart() {
     if (!user) {
       router.push("/login");
       return;
     }
-    // ponytail: endpoint cart/wishlist milik server Fase 4 — wiring penuh
-    // menyusul; tombol ini placeholder UX sampai saat itu.
-    toast.info("Keranjang akan tersedia di fase berikutnya.");
+    addToCart.mutate(
+      { productId: pid, quantity: 1 },
+      {
+        onSuccess: () => toast.success("Ditambahkan ke keranjang."),
+        onError: (err) => {
+          if (err instanceof ApiError && err.code === "NOT_FOUND") {
+            toast.error("Produk tidak tersedia.");
+          } else {
+            toast.error("Gagal menambah ke keranjang. Coba lagi.");
+          }
+        },
+      },
+    );
   }
 
   function handleWishlist() {
@@ -65,7 +88,23 @@ export function ProductDetail({ productId }: { productId: string }) {
       router.push("/login");
       return;
     }
-    toast.info("Wishlist akan tersedia di fase berikutnya.");
+    if (inWishlist) {
+      removeFromWishlist.mutate(pid, {
+        onSuccess: () => toast.success("Dihapus dari wishlist."),
+        onError: () => toast.error("Gagal menghapus dari wishlist. Coba lagi."),
+      });
+      return;
+    }
+    addToWishlist.mutate(pid, {
+      onSuccess: () => toast.success("Ditambahkan ke wishlist."),
+      onError: (err) => {
+        if (err instanceof ApiError && err.code === "PRODUCT_ALREADY_IN_WISHLIST") {
+          toast.info("Sudah ada di wishlist.");
+        } else {
+          toast.error("Gagal menambah ke wishlist. Coba lagi.");
+        }
+      },
+    });
   }
 
   return (
@@ -136,23 +175,25 @@ export function ProductDetail({ productId }: { productId: string }) {
             <Button
               type="button"
               onClick={handleCart}
-              disabled={soldOut}
+              disabled={soldOut || addToCart.isPending}
               className="sm:flex-1"
             >
               {soldOut ? "Stok habis" : "Tambah ke keranjang"}
             </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant={inWishlist ? "saved" : "secondary"}
               onClick={handleWishlist}
-              aria-label="Tambahkan ke wishlist"
+              disabled={addToWishlist.isPending || removeFromWishlist.isPending}
+              aria-pressed={inWishlist}
+              aria-label={inWishlist ? "Hapus dari wishlist" : "Tambahkan ke wishlist"}
               className="sm:flex-1"
             >
               <svg
                 width="20"
                 height="20"
                 viewBox="0 0 24 24"
-                fill="none"
+                fill={inWishlist ? "currentColor" : "none"}
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinecap="round"
@@ -162,7 +203,7 @@ export function ProductDetail({ productId }: { productId: string }) {
               >
                 <path d="M12 21C8 17.5 4 14 4 9.5A4.5 4.5 0 0 1 12 6.5a4.5 4.5 0 0 1 8 3C20 14 16 17.5 12 21z" />
               </svg>
-              Wishlist
+              {inWishlist ? "Di wishlist" : "Wishlist"}
             </Button>
           </div>
         </div>

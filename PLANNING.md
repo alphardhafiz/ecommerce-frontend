@@ -45,7 +45,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 
 - [x] Halaman Wishlist (grid + remove)
 - [x] Halaman Cart (quantity stepper, remove, subtotal dari backend, indikator `is_available:false`)
-- [ ] TanStack Query: invalidate on mutation, cart/wishlist source of truth dari backend
+- [x] TanStack Query: invalidate on mutation, cart/wishlist source of truth dari backend
 
 **DoD (PRD §U.4 + §J):** wishlist & cart end-to-end.
 
