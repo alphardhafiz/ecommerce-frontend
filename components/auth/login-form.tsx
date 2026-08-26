@@ -84,6 +84,7 @@ export function LoginForm({ redirect }: { redirect?: string }) {
           </label>
           <Link
             href="/forgot-password"
+            tabIndex={-1}
             className="text-sm text-taupe-dark underline-offset-2 hover:underline"
           >
             Lupa password?

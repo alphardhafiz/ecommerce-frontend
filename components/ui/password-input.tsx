@@ -49,6 +49,7 @@ export const PasswordInput = forwardRef<
       />
       <button
         type="button"
+        tabIndex={-1}
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
         className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-sm text-taupe-dark transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
