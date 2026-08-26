@@ -40,11 +40,11 @@ function sessionResponse() {
   };
 }
 
-function renderLogin() {
+function renderLogin(redirect?: string) {
   return render(
     <ToastProvider>
       <AuthProvider>
-        <LoginForm />
+        <LoginForm redirect={redirect} />
       </AuthProvider>
     </ToastProvider>,
   );
@@ -138,5 +138,41 @@ describe("LoginForm", () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
     expect(screen.getByText("Berhasil masuk.")).toBeInTheDocument();
+  });
+
+  it("redirects to the original page when redirect param is a local path", async () => {
+    fetchMock.mockResolvedValueOnce(
+      errResponse(401, "INVALID_REFRESH_TOKEN", "gagal") as Response,
+    ); // hydrate
+    fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // login
+
+    renderLogin("/cart");
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "a@b.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "Test1234" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Masuk" }));
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/cart"));
+  });
+
+  it("falls back to home for external redirect (open redirect guard)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      errResponse(401, "INVALID_REFRESH_TOKEN", "gagal") as Response,
+    ); // hydrate
+    fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // login
+
+    renderLogin("https://evil.example.com");
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "a@b.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "Test1234" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Masuk" }));
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
   });
 });

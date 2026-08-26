@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useProductDetail } from "@/lib/products";
 import { useAddToCart } from "@/lib/cart";
 import { useAddToWishlist, useRemoveFromWishlist, useWishlist } from "@/lib/wishlist";
@@ -17,6 +17,7 @@ function formatPrice(price: number): string {
 
 export function ProductDetail({ productId }: { productId: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const toast = useToast();
   const { user } = useAuth();
   const { data: product, isLoading, isError, refetch } = useProductDetail(productId);
@@ -61,11 +62,14 @@ export function ProductDetail({ productId }: { productId: string }) {
   // ponytail: const lokal agar narrowing tipe product bertahan di dalam
   // function declaration (hoisting me-reset narrowing variabel luar).
   const pid = product.id;
-  const inWishlist = wishlist?.some((i) => i.product_id === pid) ?? false;
+  // Guard !!user: query wishlist disabled saat anonim tapi data cache lama
+  // masih ada — tanpa guard, tombol tetap "Di wishlist" setelah logout.
+  const inWishlist =
+    !!user && (wishlist?.some((i) => i.product_id === pid) ?? false);
 
   function handleCart() {
     if (!user) {
-      router.push("/login");
+      router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
       return;
     }
     addToCart.mutate(
@@ -85,7 +89,7 @@ export function ProductDetail({ productId }: { productId: string }) {
 
   function handleWishlist() {
     if (!user) {
-      router.push("/login");
+      router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
       return;
     }
     if (inWishlist) {

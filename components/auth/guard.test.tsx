@@ -8,6 +8,7 @@ const replaceMock = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ replace: replaceMock }),
+  usePathname: () => "/cart",
 }));
 
 function sessionResponse(role: string) {
@@ -61,7 +62,9 @@ describe("RequireAuth", () => {
       </RequireAuth>,
     );
 
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/login"));
+    await waitFor(() =>
+      expect(replaceMock).toHaveBeenCalledWith("/login?redirect=%2Fcart"),
+    );
     expect(screen.queryByText("rahasia")).not.toBeInTheDocument();
   });
 
@@ -97,7 +100,9 @@ describe("RequireAdmin", () => {
       </RequireAdmin>,
     );
 
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/login"));
+    await waitFor(() =>
+      expect(replaceMock).toHaveBeenCalledWith("/login?redirect=%2Fcart"),
+    );
     expect(screen.queryByText("admin")).not.toBeInTheDocument();
   });
 

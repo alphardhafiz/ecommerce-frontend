@@ -10,6 +10,7 @@ const pushMock = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
+  usePathname: () => "/products/p1",
 }));
 
 function detailResponse(overrides: Record<string, unknown> = {}) {
@@ -118,13 +119,15 @@ describe("ProductDetail", () => {
     ).toBeDisabled();
   });
 
-  it("redirects anonymous user to login on add-to-cart", async () => {
+  it("redirects anonymous user to login with redirect param on add-to-cart", async () => {
     renderDetail(detailResponse());
 
     fireEvent.click(
       await screen.findByRole("button", { name: "Tambah ke keranjang" }),
     );
-    expect(pushMock).toHaveBeenCalledWith("/login");
+    expect(pushMock).toHaveBeenCalledWith(
+      "/login?redirect=%2Fproducts%2Fp1",
+    );
   });
 
   it("posts add-to-cart and shows success toast when authenticated", async () => {

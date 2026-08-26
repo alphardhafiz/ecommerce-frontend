@@ -12,10 +12,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 
-export function LoginForm() {
+export function LoginForm({ redirect }: { redirect?: string }) {
   const router = useRouter();
   const { login } = useAuth();
   const toast = useToast();
+  // Hanya path lokal (dimulai "/", bukan "//") — tolak open redirect
+  // (URL eksternal) dan fallback ke beranda (issue #21).
+  const target =
+    redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+      ? redirect
+      : "/";
   const {
     register,
     handleSubmit,
@@ -30,7 +36,7 @@ export function LoginForm() {
     try {
       await login(values.email, values.password);
       toast.success("Berhasil masuk.");
-      router.replace("/");
+      router.replace(target);
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.errors.length > 0) {
