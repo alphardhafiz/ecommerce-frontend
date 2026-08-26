@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SiteHeader } from "./site-header";
 import { AuthProvider } from "@/contexts/auth";
+import { QueryProvider } from "@/components/query-provider";
 import { setAuthCallbacks, setTokenGetter } from "@/lib/api";
 
 const fetchMock = jest.fn();
@@ -40,11 +41,21 @@ function anonymousResponse() {
   };
 }
 
+function cartResponse(items: unknown[], total = 0) {
+  return {
+    ok: true,
+    status: 200,
+    json: async () => ({ success: true, data: { items, total }, meta: null }),
+  };
+}
+
 function renderHeader() {
   return render(
-    <AuthProvider>
-      <SiteHeader />
-    </AuthProvider>,
+    <QueryProvider>
+      <AuthProvider>
+        <SiteHeader />
+      </AuthProvider>
+    </QueryProvider>,
   );
 }
 
@@ -72,10 +83,16 @@ describe("SiteHeader auth state", () => {
       "/login",
     );
     expect(screen.queryByRole("button", { name: "Keluar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Keranjang" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Wishlist" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/item di keranjang/),
+    ).not.toBeInTheDocument();
   });
 
   it("shows user name and Keluar button when authenticated", async () => {
-    fetchMock.mockResolvedValueOnce(sessionResponse() as Response);
+    fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // hydrate
+    fetchMock.mockResolvedValueOnce(cartResponse([]) as Response); // cart
 
     renderHeader();
 
@@ -86,6 +103,7 @@ describe("SiteHeader auth state", () => {
 
   it("calls /auth/logout and returns to anonymous on Keluar", async () => {
     fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // hydrate
+    fetchMock.mockResolvedValueOnce(cartResponse([]) as Response); // cart
     fetchMock.mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -100,23 +118,15 @@ describe("SiteHeader auth state", () => {
     await waitFor(() =>
       expect(screen.queryByText("Budi")).not.toBeInTheDocument(),
     );
-    expect(fetchMock.mock.calls[1][0]).toContain("/auth/logout");
+    expect(
+      fetchMock.mock.calls.find(([url]) => String(url).includes("/auth/logout")),
+    ).toBeTruthy();
     expect(await screen.findByRole("link", { name: "Daftar" })).toBeInTheDocument();
   });
 
-  it("shows nothing in the auth slot while hydrating", () => {
-    fetchMock.mockReturnValue(new Promise(() => {})); // tidak pernah resolve
-
-    renderHeader();
-
-    expect(screen.queryByRole("link", { name: "Masuk" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Daftar" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Keluar" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Budi")).not.toBeInTheDocument();
-  });
-
-  it("shows wishlist and cart links", async () => {
-    fetchMock.mockResolvedValueOnce(anonymousResponse() as Response);
+  it("shows wishlist and cart links when authenticated", async () => {
+    fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // hydrate
+    fetchMock.mockResolvedValueOnce(cartResponse([]) as Response); // cart
 
     renderHeader();
 
@@ -130,6 +140,33 @@ describe("SiteHeader auth state", () => {
     );
   });
 
+  it("shows total quantity badge on cart icon when cart has items", async () => {
+    fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // hydrate
+    fetchMock.mockResolvedValueOnce(
+      cartResponse([
+        { id: "c1", quantity: 2, is_available: true },
+        { id: "c2", quantity: 1, is_available: true },
+      ]) as Response,
+    ); // cart
+
+    renderHeader();
+
+    const badge = await screen.findByLabelText("3 item di keranjang");
+    expect(badge).toHaveTextContent("3");
+  });
+
+  it("shows no badge when cart is empty or anonymous", async () => {
+    fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // hydrate
+    fetchMock.mockResolvedValueOnce(cartResponse([]) as Response); // cart kosong
+
+    renderHeader();
+
+    await screen.findByText("Budi");
+    expect(
+      screen.queryByLabelText(/item di keranjang/),
+    ).not.toBeInTheDocument();
+  });
+
   it("submits search to product listing URL", () => {
     fetchMock.mockReturnValue(new Promise(() => {}));
 
@@ -140,5 +177,19 @@ describe("SiteHeader auth state", () => {
     fireEvent.submit(screen.getByRole("search"));
 
     expect(pushMock).toHaveBeenCalledWith("/products?search=pensil%20kayu");
+  });
+
+  // Test loading diletakkan terakhir: fetch yang tak pernah settle mewarisi
+  // refreshPromise module-level; diletakkan di akhir agar tidak mengotori
+  // test lain (pola sama dengan guard.test.tsx).
+  it("shows nothing in the auth slot while hydrating", () => {
+    fetchMock.mockReturnValue(new Promise(() => {})); // tidak pernah resolve
+
+    renderHeader();
+
+    expect(screen.queryByRole("link", { name: "Masuk" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Daftar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Keluar" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Budi")).not.toBeInTheDocument();
   });
 });

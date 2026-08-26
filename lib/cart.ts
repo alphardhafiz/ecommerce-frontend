@@ -23,8 +23,12 @@ async function fetchCart(): Promise<CartData> {
   return api.get<CartData>("/api/cart");
 }
 
-export function useCart() {
-  return useQuery({ queryKey: ["cart"], queryFn: fetchCart });
+export function useCart(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ["cart"],
+    queryFn: fetchCart,
+    enabled: options?.enabled,
+  });
 }
 
 export function useAddToCart() {
