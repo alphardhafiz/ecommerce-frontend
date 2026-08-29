@@ -54,7 +54,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 
 ## Fase 5 — Address + checkout + payment (butuh server fase 5)
 
-- [ ] Halaman Address (CRUD + set default)
+- [x] Halaman Address (CRUD + set default)
 - [ ] Halaman Checkout (pilih address, review item, tombol submit blocking/double-click guard)
 - [ ] Halaman Payment: redirect ke Snap (embed/redirect), full-page spinner
 
