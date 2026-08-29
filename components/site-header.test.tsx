@@ -90,14 +90,21 @@ describe("SiteHeader auth state", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows user name and Keluar button when authenticated", async () => {
+  it("shows user name with account menu when authenticated", async () => {
     fetchMock.mockResolvedValueOnce(sessionResponse() as Response); // hydrate
     fetchMock.mockResolvedValueOnce(cartResponse([]) as Response); // cart
 
     renderHeader();
 
-    expect(await screen.findByText("Budi")).toHaveAttribute("href", "/profile");
-    expect(screen.getByRole("button", { name: "Keluar" })).toBeInTheDocument();
+    const trigger = await screen.findByRole("button", { name: /Budi/ });
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    fireEvent.click(trigger);
+
+    expect(screen.getByRole("menuitem", { name: "Alamat" })).toHaveAttribute(
+      "href",
+      "/addresses",
+    );
+    expect(screen.getByRole("menuitem", { name: "Keluar" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Daftar" })).not.toBeInTheDocument();
   });
 
@@ -111,9 +118,9 @@ describe("SiteHeader auth state", () => {
     } as Response); // logout
 
     renderHeader();
-    await screen.findByText("Budi");
+    fireEvent.click(await screen.findByRole("button", { name: /Budi/ }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Keluar" }));
 
     await waitFor(() =>
       expect(screen.queryByText("Budi")).not.toBeInTheDocument(),

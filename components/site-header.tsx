@@ -6,10 +6,11 @@ import { useAuth } from "@/contexts/auth";
 import { useCart } from "@/lib/cart";
 import { buttonClasses } from "./ui/button";
 import { Input } from "./ui/input";
+import { AccountMenu } from "./account-menu";
 
 export function SiteHeader() {
   const router = useRouter();
-  const { user, status, logout } = useAuth();
+  const { user, status } = useAuth();
   // Badge jumlah cart (total kuantitas, issue #22). enabled hanya saat login
   // — anonim tidak memicu request /api/cart (401) dan tidak melihat badge.
   // Hanya menjumlahkan qty (bukan nilai finansial, PRD §C.8).
@@ -94,21 +95,7 @@ export function SiteHeader() {
           )}
 
           {status === "loading" ? null : user ? (
-            <>
-              <Link
-                href="/profile"
-                className="hidden h-11 items-center rounded-sm px-3 text-[15px] font-medium text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp sm:flex"
-              >
-                {user.name}
-              </Link>
-              <button
-                type="button"
-                onClick={() => void logout()}
-                className={buttonClasses("secondary")}
-              >
-                Keluar
-              </button>
-            </>
+            <AccountMenu />
           ) : (
             <>
               <Link href="/login" className={`${buttonClasses("secondary")} hidden sm:inline-flex`}>

@@ -52,3 +52,22 @@ export const resetPasswordSchema = z
   });
 
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+
+// Address (PRD §C.7): semua field wajib kecuali label (opsional),
+// postal_code numerik. Pesan UX; server tetap otoritatif (PRD §L).
+export const addressSchema = z.object({
+  label: z.string().trim().optional(),
+  recipient_name: z.string().trim().min(1, "Nama penerima wajib diisi"),
+  phone: z.string().trim().min(1, "No. HP wajib diisi"),
+  full_address: z.string().trim().min(1, "Alamat lengkap wajib diisi"),
+  city: z.string().trim().min(1, "Kota wajib diisi"),
+  province: z.string().trim().min(1, "Provinsi wajib diisi"),
+  postal_code: z
+    .string()
+    .trim()
+    .min(1, "Kode pos wajib diisi")
+    .regex(/^\d+$/, "Kode pos harus angka"),
+  is_default: z.boolean(),
+});
+
+export type AddressValues = z.infer<typeof addressSchema>;
