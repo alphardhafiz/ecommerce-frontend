@@ -30,8 +30,12 @@ async function fetchAddresses(): Promise<Address[]> {
   return api.get<Address[]>("/api/addresses");
 }
 
-export function useAddresses() {
-  return useQuery({ queryKey: ["addresses"], queryFn: fetchAddresses });
+export function useAddresses(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ["addresses"],
+    queryFn: fetchAddresses,
+    enabled: options?.enabled,
+  });
 }
 
 // ponytail: satu helper invalidate — semua mutasi address memanggilnya.

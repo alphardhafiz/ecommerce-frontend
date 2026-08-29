@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,7 +11,9 @@ import {
 } from "@/lib/cart";
 import { ApiError } from "@/lib/api";
 import { useToast } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { CheckoutModal } from "./checkout-modal";
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("id-ID").format(price);
@@ -138,8 +141,11 @@ export function CartList() {
   const { data: cart, isLoading, isError, refetch } = useCart();
   const updateQty = useUpdateCartQuantity();
   const removeItem = useRemoveCartItem();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const hasUnavailable = cart?.items.some((i) => !i.is_available) ?? false;
+  const availableCount =
+    cart?.items.filter((i) => i.is_available).length ?? 0;
 
   function handleQuantity(item: CartItem, quantity: number) {
     updateQty.mutate(
@@ -231,9 +237,22 @@ export function CartList() {
                 Item tidak tersedia tidak dihitung dalam subtotal.
               </p>
             )}
+            <Button
+              type="button"
+              onClick={() => setCheckoutOpen(true)}
+              disabled={availableCount === 0}
+              className="mt-6 w-full"
+            >
+              Checkout
+            </Button>
           </aside>
         </div>
       )}
+
+      <CheckoutModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+      />
     </section>
   );
 }

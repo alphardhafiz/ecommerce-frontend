@@ -37,16 +37,33 @@ function Field({
 
 // Satu form untuk tambah & edit (AddressForm, PRD §J). `editing` null → create.
 // onCreate mengembalikan Address hasil POST — dipakai checkout (modal) nanti.
+// `initialIsDefault`: pre-check "jadikan default" (dipakai checkout saat
+// user belum punya alamat — alamat pertama jadi default).
+// `hideCancel`: sembunyikan tombol Batal.
+// `hideSubmit`: sembunyikan tombol submit (form disubmit dari luar).
+// `submitRef`: fungsi submit (handleSubmit) diekspos ke parent untuk memicu
+// submit + validasi dari luar (mis. tombol "Bayar" di modal checkout).
+// `silent`: tanpa toast sukses internal (parent yang memberi feedback).
 export function AddressForm({
   editing,
   onDone,
   onCreate,
   onUpdate,
+  initialIsDefault = false,
+  hideCancel = false,
+  hideSubmit = false,
+  silent = false,
+  submitRef,
 }: {
   editing: Address | null;
   onDone: () => void;
   onCreate: (input: AddressValues) => Promise<Address>;
   onUpdate: (input: AddressValues) => Promise<void>;
+  initialIsDefault?: boolean;
+  hideCancel?: boolean;
+  hideSubmit?: boolean;
+  silent?: boolean;
+  submitRef?: React.RefObject<() => void>;
 }) {
   const toast = useToast();
   const {
@@ -65,7 +82,7 @@ export function AddressForm({
       city: "",
       province: "",
       postal_code: "",
-      is_default: false,
+      is_default: initialIsDefault,
     },
   });
 
@@ -78,18 +95,18 @@ export function AddressForm({
       city: editing?.city ?? "",
       province: editing?.province ?? "",
       postal_code: editing?.postal_code ?? "",
-      is_default: editing?.is_default ?? false,
+      is_default: editing?.is_default ?? initialIsDefault,
     });
-  }, [editing, reset]);
+  }, [editing, reset, initialIsDefault]);
 
   async function onSubmit(values: AddressValues) {
     try {
       if (editing) {
         await onUpdate(values);
-        toast.success("Alamat diperbarui.");
+        if (!silent) toast.success("Alamat diperbarui.");
       } else {
         await onCreate(values);
-        toast.success("Alamat ditambahkan.");
+        if (!silent) toast.success("Alamat ditambahkan.");
       }
       onDone();
     } catch (err) {
@@ -103,6 +120,11 @@ export function AddressForm({
       toast.error("Gagal menyimpan alamat. Coba lagi.");
     }
   }
+
+  // Ekspos submit ke parent (tanpa deps: selalu refresh agar closure terbaru).
+  useEffect(() => {
+    if (submitRef) submitRef.current = handleSubmit(onSubmit);
+  });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
@@ -145,12 +167,16 @@ export function AddressForm({
         Jadikan alamat default
       </label>
       <div className="mt-2 flex gap-3">
-        <Button type="submit" disabled={isSubmitting} className="flex-1 sm:flex-none">
-          {isSubmitting ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah alamat"}
-        </Button>
-        <Button type="button" variant="secondary" onClick={onDone} disabled={isSubmitting}>
-          Batal
-        </Button>
+        {!hideSubmit && (
+          <Button type="submit" disabled={isSubmitting} className="flex-1 sm:flex-none">
+            {isSubmitting ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah alamat"}
+          </Button>
+        )}
+        {!hideCancel && (
+          <Button type="button" variant="secondary" onClick={onDone} disabled={isSubmitting}>
+            Batal
+          </Button>
+        )}
       </div>
     </form>
   );
