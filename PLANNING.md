@@ -46,8 +46,11 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 - [x] Halaman Wishlist (grid + remove)
 - [x] Halaman Cart (quantity stepper, remove, subtotal dari backend, indikator `is_available:false`)
 - [x] TanStack Query: invalidate on mutation, cart/wishlist source of truth dari backend
+- [x] T4: Gambar primary produk di halaman cart (#23) + polish navbar — badge jumlah cart (#22), ikon cart/wishlist hanya saat login, redirect balik setelah login (#21)
 
 **DoD (PRD §U.4 + §J):** wishlist & cart end-to-end.
+
+**Catatan:** Gambar cart butuh payload `primary_image` dari server (backend #35); client sudah siap dengan fallback monogram bila kosong.
 
 ## Fase 5 — Address + checkout + payment (butuh server fase 5)
 

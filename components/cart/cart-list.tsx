@@ -34,23 +34,41 @@ function CartRow({
 }) {
   return (
     <li className="flex flex-col gap-3 border-b border-taupe py-4 last:border-b-0 sm:flex-row sm:items-center sm:gap-6">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/products/${item.product_id}`}
-            className="text-[15px] font-semibold text-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
-          >
-            {item.name}
-          </Link>
-          {!item.is_available && (
-            <span className="rounded-sm border border-error px-2 py-0.5 text-xs text-error">
-              Tidak tersedia
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        <div className="h-16 w-16 shrink-0 overflow-hidden border border-taupe bg-taupe/30">
+          {item.primary_image ? (
+            // ponytail: plain <img> — host remote (Supabase) tak ada di
+            // next/image remotePatterns (sama dengan wishlist/ProductCard).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={item.primary_image}
+              alt={item.name}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center font-display text-xl text-taupe-dark">
+              {item.name.charAt(0)}
             </span>
           )}
         </div>
-        <p className="mt-1 font-mono text-[15px] tabular-nums text-ink">
-          Rp {formatPrice(item.price)} × {item.quantity}
-        </p>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/products/${item.product_id}`}
+              className="text-[15px] font-semibold text-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
+            >
+              {item.name}
+            </Link>
+            {!item.is_available && (
+              <span className="rounded-sm border border-error px-2 py-0.5 text-xs text-error">
+                Tidak tersedia
+              </span>
+            )}
+          </div>
+          <p className="mt-1 font-mono text-[15px] tabular-nums text-ink">
+            Rp {formatPrice(item.price)} × {item.quantity}
+          </p>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">

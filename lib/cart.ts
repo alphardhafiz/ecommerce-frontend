@@ -12,6 +12,7 @@ export type CartItem = {
   quantity: number;
   subtotal: number;
   is_available: boolean;
+  primary_image: string | null;
 };
 
 export type CartData = {

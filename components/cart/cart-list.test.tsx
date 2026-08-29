@@ -20,6 +20,7 @@ function item(id: string, name: string, overrides: Record<string, unknown> = {})
     quantity: 1,
     subtotal: 89000,
     is_available: true,
+    primary_image: null,
     ...overrides,
   };
 }
@@ -80,6 +81,14 @@ describe("CartList", () => {
     expect(await screen.findByText("Buku Kas A5")).toBeInTheDocument();
     expect(screen.getByText("Rp 89.000 × 2")).toBeInTheDocument();
     expect(screen.getAllByText("Rp 178.000").length).toBe(2);
+  });
+
+  it("renders primary image thumbnail when provided", async () => {
+    mockCart([item("c1", "Buku Kas A5", { primary_image: "https://x/img.jpg" })]);
+    renderCart();
+
+    const img = (await screen.findByAltText("Buku Kas A5")) as HTMLImageElement;
+    expect(img.src).toContain("img.jpg");
   });
 
   it("patches quantity on plus click then refetches", async () => {
