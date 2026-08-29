@@ -64,6 +64,7 @@ export function AddressForm({
       city: "",
       province: "",
       postal_code: "",
+      is_default: false,
     },
   });
 
@@ -76,6 +77,7 @@ export function AddressForm({
       city: editing?.city ?? "",
       province: editing?.province ?? "",
       postal_code: editing?.postal_code ?? "",
+      is_default: editing?.is_default ?? false,
     });
   }, [editing, reset]);
 

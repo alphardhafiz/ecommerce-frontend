@@ -130,6 +130,16 @@ describe("AddressList", () => {
     ).toBeInTheDocument();
   });
 
+  it("checks is_default when editing a default address", async () => {
+    mockApi([address("a1", { is_default: true })]);
+    renderList();
+
+    await screen.findAllByText("Budi");
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+    expect(await screen.findByLabelText("Jadikan alamat default")).toBeChecked();
+  });
+
   it("sets default via PATCH", async () => {
     mockApi([address("a1")]);
     renderList();
