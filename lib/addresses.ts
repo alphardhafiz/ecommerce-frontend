@@ -43,7 +43,8 @@ function useInvalidateAddresses() {
 export function useCreateAddress() {
   const invalidate = useInvalidateAddresses();
   return useMutation({
-    mutationFn: (input: AddressInput) => api.post("/api/addresses", input),
+    mutationFn: (input: AddressInput) =>
+      api.post<Address>("/api/addresses", input),
     onSuccess: invalidate,
   });
 }

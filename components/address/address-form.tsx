@@ -36,6 +36,7 @@ function Field({
 }
 
 // Satu form untuk tambah & edit (AddressForm, PRD §J). `editing` null → create.
+// onCreate mengembalikan Address hasil POST — dipakai checkout (modal) nanti.
 export function AddressForm({
   editing,
   onDone,
@@ -44,7 +45,7 @@ export function AddressForm({
 }: {
   editing: Address | null;
   onDone: () => void;
-  onCreate: (input: AddressValues) => Promise<void>;
+  onCreate: (input: AddressValues) => Promise<Address>;
   onUpdate: (input: AddressValues) => Promise<void>;
 }) {
   const toast = useToast();

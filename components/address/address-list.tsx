@@ -12,6 +12,7 @@ import {
 } from "@/lib/addresses";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { AddressForm } from "./address-form";
 
@@ -92,6 +93,7 @@ export function AddressList() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Address | null>(null);
+  const [deleting, setDeleting] = useState<Address | null>(null);
 
   function openCreate() {
     setEditing(null);
@@ -103,17 +105,24 @@ export function AddressList() {
     setFormOpen(true);
   }
 
-  async function handleSave(input: AddressInput) {
-    if (editing) {
-      await updateAddress.mutateAsync({ id: editing.id, input });
-    } else {
-      await createAddress.mutateAsync(input);
-    }
+  // onCreate mengembalikan Address hasil POST (dipakai checkout nanti);
+  // daftar tetap ter-refresh lewat invalidate di hook.
+  function handleCreate(input: AddressInput): Promise<Address> {
+    return createAddress.mutateAsync(input);
   }
 
-  function handleDelete(address: Address) {
-    deleteAddress.mutate(address.id, {
-      onSuccess: () => toast.success("Alamat dihapus."),
+  async function handleUpdate(input: AddressInput): Promise<void> {
+    if (!editing) return;
+    await updateAddress.mutateAsync({ id: editing.id, input });
+  }
+
+  function confirmDelete() {
+    if (!deleting) return;
+    deleteAddress.mutate(deleting.id, {
+      onSuccess: () => {
+        toast.success("Alamat dihapus.");
+        setDeleting(null);
+      },
       onError: () => toast.error("Gagal menghapus alamat. Coba lagi."),
     });
   }
@@ -139,23 +148,53 @@ export function AddressList() {
             Kelola alamat pengiriman Anda.
           </p>
         </div>
-        {!formOpen && (
-          <Button type="button" onClick={openCreate}>
-            Tambah alamat
-          </Button>
-        )}
+        <Button type="button" onClick={openCreate}>
+          Tambah alamat
+        </Button>
       </div>
 
-      {formOpen && (
-        <div className="mt-8 rounded-sm border border-taupe bg-paper-raised p-6 md:p-8">
-          <AddressForm
-            editing={editing}
-            onDone={() => setFormOpen(false)}
-            onCreate={handleSave}
-            onUpdate={handleSave}
-          />
+      <Modal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title={editing ? "Edit alamat" : "Tambah alamat"}
+      >
+        <AddressForm
+          editing={editing}
+          onDone={() => setFormOpen(false)}
+          onCreate={handleCreate}
+          onUpdate={handleUpdate}
+        />
+      </Modal>
+
+      <Modal
+        open={deleting !== null}
+        onClose={() => setDeleting(null)}
+        title="Hapus alamat?"
+      >
+        <p className="text-[15px] text-ink">
+          Alamat &quot;{deleting?.label ?? deleting?.recipient_name}&quot; akan
+          dihapus permanen.
+        </p>
+        <div className="mt-6 flex gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setDeleting(null)}
+            disabled={deleteAddress.isPending}
+            className="flex-1 sm:flex-none"
+          >
+            Batal
+          </Button>
+          <Button
+            type="button"
+            onClick={confirmDelete}
+            disabled={deleteAddress.isPending}
+            className="flex-1 sm:flex-none"
+          >
+            {deleteAddress.isPending ? "Menghapus…" : "Hapus"}
+          </Button>
         </div>
-      )}
+      </Modal>
 
       <div className="mt-8">
         {isLoading && (
@@ -173,7 +212,7 @@ export function AddressList() {
           />
         )}
 
-        {!formOpen && addresses && addresses.length === 0 && (
+        {addresses && addresses.length === 0 && (
           <EmptyState
             title="Belum ada alamat"
             description="Tambahkan alamat pengiriman untuk checkout."
@@ -190,7 +229,7 @@ export function AddressList() {
                 address={address}
                 busy={busy}
                 onEdit={() => openEdit(address)}
-                onDelete={() => handleDelete(address)}
+                onDelete={() => setDeleting(address)}
                 onSetDefault={() => handleSetDefault(address)}
               />
             ))}

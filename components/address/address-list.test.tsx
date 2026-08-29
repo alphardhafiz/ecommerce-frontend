@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AddressList } from "./address-list";
 import { QueryProvider } from "@/components/query-provider";
 import { setAuthCallbacks, setTokenGetter } from "@/lib/api";
@@ -96,10 +96,11 @@ describe("AddressList", () => {
     renderList();
 
     await screen.findByText("Belum ada alamat");
-    // Tombol header + aksi empty state sama-sama "Tambah alamat" → ambil yang pertama.
     fireEvent.click(screen.getAllByRole("button", { name: "Tambah alamat" })[0]);
+
+    const dialog = await screen.findByRole("dialog");
     fillForm("Andi");
-    fireEvent.click(screen.getByRole("button", { name: "Tambah alamat" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Tambah alamat" }));
 
     await waitFor(() => {
       const postCall = fetchMock.mock.calls.find(
@@ -123,7 +124,9 @@ describe("AddressList", () => {
 
     await screen.findByText("Belum ada alamat");
     fireEvent.click(screen.getAllByRole("button", { name: "Tambah alamat" })[0]);
-    fireEvent.click(screen.getByRole("button", { name: "Tambah alamat" }));
+
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Tambah alamat" }));
 
     expect(
       await screen.findByText("Nama penerima wajib diisi"),
@@ -156,12 +159,16 @@ describe("AddressList", () => {
     });
   });
 
-  it("deletes address via DELETE", async () => {
+  it("deletes address via DELETE after confirmation", async () => {
     mockApi([address("a1")]);
     renderList();
 
     await screen.findAllByText("Budi");
     fireEvent.click(screen.getByRole("button", { name: "Hapus" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Hapus alamat?");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Hapus" }));
 
     await waitFor(() => {
       const delCall = fetchMock.mock.calls.find(
@@ -170,6 +177,25 @@ describe("AddressList", () => {
       );
       expect(delCall).toBeTruthy();
     });
+  });
+
+  it("does not delete when cancel is clicked", async () => {
+    mockApi([address("a1")]);
+    renderList();
+
+    await screen.findAllByText("Budi");
+    fireEvent.click(screen.getByRole("button", { name: "Hapus" }));
+
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Batal" }));
+
+    expect(
+      fetchMock.mock.calls.some(
+        ([url, init]) =>
+          String(url).includes("/addresses/a1") && init?.method === "DELETE",
+      ),
+    ).toBe(false);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows empty and error states", async () => {
