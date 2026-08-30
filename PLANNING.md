@@ -56,7 +56,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 
 - [x] Halaman Address (CRUD + set default)
 - [x] Halaman Checkout (pilih address, review item, tombol submit blocking/double-click guard)
-- [ ] Halaman Payment: redirect ke Snap (embed/redirect), full-page spinner
+- [x] Halaman Payment: redirect ke Snap (embed/redirect), full-page spinner
 
 **DoD (PRD §U.5 + §J):** checkout mengarahkan user ke halaman pembayaran Midtrans.
 

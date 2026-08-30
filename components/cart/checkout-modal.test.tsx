@@ -5,6 +5,11 @@ import { setAuthCallbacks, setTokenGetter } from "@/lib/api";
 import { ToastProvider } from "@/components/ui/toast";
 
 const fetchMock = jest.fn();
+const pushMock = jest.fn();
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock }),
+}));
 
 function cartItem(id: string, name: string, overrides: Record<string, unknown> = {}) {
   return {
@@ -87,6 +92,7 @@ describe("CheckoutModal", () => {
     global.fetch = fetchMock as unknown as typeof fetch;
     setTokenGetter(null);
     setAuthCallbacks({});
+    pushMock.mockClear();
   });
 
   it("renders available items summary and backend total", async () => {
@@ -120,6 +126,11 @@ describe("CheckoutModal", () => {
       cart_item_ids: ["c1"],
       address_id: "a1",
     });
+
+    // Handoff ke halaman Payment dengan order_id dari response.
+    expect(pushMock).toHaveBeenCalledWith(
+      expect.stringContaining("/payment?order_id=o1"),
+    );
   });
 
   it("excludes unavailable items from checkout payload", async () => {

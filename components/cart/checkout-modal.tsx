@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useAddresses, useCreateAddress } from "@/lib/addresses";
 import { useCheckout } from "@/lib/orders";
@@ -24,6 +25,7 @@ export function CheckoutModal({
   onClose: () => void;
 }) {
   const toast = useToast();
+  const router = useRouter();
   const { data: cart } = useCart();
   // Alamat hanya di-fetch saat modal terbuka (enabled gating, pola
   // useCart/useWishlist) — tidak membebani halaman /cart.
@@ -46,9 +48,14 @@ export function CheckoutModal({
         addressId: targetAddressId,
       },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
           onClose();
-          toast.success("Pesanan berhasil dibuat.");
+          // Handoff ke halaman Payment (Fase 5 T3): redirect_url dari
+          // response checkout; payment null → halaman tampilkan state
+          // informatif. Status order TIDAK diubah di frontend (PRD §C.10).
+          router.push(
+            `/payment?order_id=${encodeURIComponent(res.order_id)}&redirect_url=${encodeURIComponent(res.payment?.redirect_url ?? "")}`,
+          );
         },
         onError: (err) => {
           if (err instanceof ApiError) {
