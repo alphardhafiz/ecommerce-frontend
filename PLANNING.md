@@ -63,7 +63,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 ## Fase 6 — Order (butuh server fase 6)
 
 - [x] Halaman Order History (list + status badge)
-- [ ] Halaman Order Detail (item snapshot, status timeline, tombol cancel hanya saat PENDING)
+- [x] Halaman Order Detail (item snapshot, status timeline, tombol cancel hanya saat PENDING)
 - [ ] Handle status "menunggu pembayaran" (tampil status terkini dari backend, bukan dari redirect)
 
 **DoD (PRD §U.6 + §J):** order PAID muncul di history, cancel PENDING bekerja.

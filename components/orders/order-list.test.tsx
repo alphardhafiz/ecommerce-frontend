@@ -59,7 +59,7 @@ describe("OrderList", () => {
     replaceMock.mockClear();
   });
 
-  it("renders orders with status badge and backend total", async () => {
+  it("renders orders with status badge, backend total, and detail link", async () => {
     mockOrders([order("o1", "PENDING")]);
     renderList();
 
@@ -69,6 +69,9 @@ describe("OrderList", () => {
     expect(screen.getByText("1 item")).toBeInTheDocument();
     // Tanggal + jam (timezone test environment menentukan angka jam).
     expect(screen.getByText(/29 Agustus 2026/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /#o1/ }),
+    ).toHaveAttribute("href", "/orders/o1");
   });
 
   it("maps every status to its badge label", async () => {

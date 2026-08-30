@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOrders, type OrderDetail } from "@/lib/orders";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -21,26 +22,31 @@ function formatDate(iso: string): string {
 
 function OrderCard({ order }: { order: OrderDetail }) {
   return (
-    <li className="flex flex-col gap-3 border border-taupe bg-paper-raised p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-mono text-sm text-taupe-dark">
-            #{order.id.slice(0, 8)}
+    <li>
+      <Link
+        href={`/orders/${order.id}`}
+        className="block border border-taupe bg-paper-raised p-5 transition-colors hover:border-stamp focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-sm text-taupe-dark">
+              #{order.id.slice(0, 8)}
+            </p>
+            <p className="mt-1 text-sm text-taupe-dark">
+              {formatDate(order.created_at)}
+            </p>
+          </div>
+          <StatusBadge status={order.status} />
+        </div>
+        <div className="mt-3 border-t border-dashed border-taupe pt-3">
+          <p className="text-sm text-taupe-dark">
+            {order.items.length} item
           </p>
-          <p className="mt-1 text-sm text-taupe-dark">
-            {formatDate(order.created_at)}
+          <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-ink">
+            Rp {formatPrice(order.total_amount)}
           </p>
         </div>
-        <StatusBadge status={order.status} />
-      </div>
-      <div className="border-t border-dashed border-taupe pt-3">
-        <p className="text-sm text-taupe-dark">
-          {order.items.length} item
-        </p>
-        <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-ink">
-          Rp {formatPrice(order.total_amount)}
-        </p>
-      </div>
+      </Link>
     </li>
   );
 }

@@ -86,3 +86,17 @@ export function useOrders(page: number) {
     retry: 1,
   });
 }
+
+// Cancel order PENDING (PRD §C.9). 409 ORDER_CANNOT_BE_CANCELLED bila status
+// sudah bukan PENDING — ditangani pemanggil via ApiError.
+export function useCancelOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderId: string) =>
+      api.post(`/api/orders/${orderId}/cancel`),
+    onSuccess: (_data, orderId) => {
+      queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+  });
+}
