@@ -65,3 +65,24 @@ export function useOrderDetail(id: string, options?: { enabled?: boolean }) {
     retry: 0,
   });
 }
+
+// Response GET /orders (PRD §J Order History) — payload order sama dengan
+// OrderDetail; meta untuk pagination.
+export type OrdersResponse = {
+  data: OrderDetail[];
+  meta: { page: number; limit: number; total: number; total_pages: number };
+};
+
+async function fetchOrders(page: number): Promise<OrdersResponse> {
+  return api.getRaw<OrdersResponse>(`/api/orders?page=${page}&limit=10`);
+}
+
+export function useOrders(page: number) {
+  // retry: 1 — satu kali ulang untuk error jaringan sesaat; error lainnya
+  // langsung tampil (ErrorState + Coba lagi).
+  return useQuery({
+    queryKey: ["orders", page],
+    queryFn: () => fetchOrders(page),
+    retry: 1,
+  });
+}

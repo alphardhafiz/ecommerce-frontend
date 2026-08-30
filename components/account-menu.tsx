@@ -68,6 +68,14 @@ export function AccountMenu() {
           >
             Alamat
           </Link>
+          <Link
+            href="/orders"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="block rounded-sm px-3 py-2 text-[15px] text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
+          >
+            Pesanan
+          </Link>
           <button
             type="button"
             role="menuitem"

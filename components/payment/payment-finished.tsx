@@ -129,11 +129,16 @@ export function PaymentFinished({ orderId }: { orderId: string }) {
         Pesanan #{order.id.slice(0, 8)}
       </p>
       <Link
-        href="/"
+        href="/orders"
         className="mt-8 inline-flex items-center justify-center rounded-sm bg-stamp px-5 py-3 text-[15px] font-semibold text-paper transition-colors hover:bg-stamp-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
       >
-        Kembali ke beranda
+        Lihat riwayat pesanan
       </Link>
+      <p className="mt-3 text-sm text-taupe-dark">
+        <Link href="/" className="underline-offset-2 hover:underline">
+          Kembali ke beranda
+        </Link>
+      </p>
     </section>
   );
 }

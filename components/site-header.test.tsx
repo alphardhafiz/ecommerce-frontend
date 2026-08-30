@@ -104,6 +104,10 @@ describe("SiteHeader auth state", () => {
       "href",
       "/addresses",
     );
+    expect(screen.getByRole("menuitem", { name: "Pesanan" })).toHaveAttribute(
+      "href",
+      "/orders",
+    );
     expect(screen.getByRole("menuitem", { name: "Keluar" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Daftar" })).not.toBeInTheDocument();
   });
