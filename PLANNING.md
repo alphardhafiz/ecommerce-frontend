@@ -72,7 +72,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 
 - [x] Halaman Dashboard (metric cards, filter periode, chart revenue)
 - [ ] Product Management (data table, form CRUD, upload image)
-- [ ] Category Management (CRUD)
+- [x] Category Management (CRUD)
 - [ ] User Management (list, toggle status)
 - [ ] Order Management (list semua, filter status, update status)
 - [ ] Guard: seluruh /admin wajib role admin
