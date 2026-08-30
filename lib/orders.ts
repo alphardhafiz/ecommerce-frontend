@@ -31,6 +31,8 @@ export function useCheckout() {
 
 // Payload GET /orders/:id (PRD §J Order Detail). Dipakai halaman
 // /payment/finish untuk menampilkan status otoritatif (PRD §C.10).
+// `payment` hanya untuk order PENDING (token "bayar sekarang", backend #51);
+// null untuk status lain — token tidak pernah bocor.
 export type OrderDetail = {
   id: string;
   status: string;
@@ -40,6 +42,7 @@ export type OrderDetail = {
   shipping_address: string;
   expired_at: string | null;
   created_at: string;
+  payment: { snap_token?: string; redirect_url?: string } | null;
   items: {
     id: string;
     product_id: string;

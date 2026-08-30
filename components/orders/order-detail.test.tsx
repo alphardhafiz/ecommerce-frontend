@@ -6,6 +6,11 @@ import { ToastProvider } from "@/components/ui/toast";
 import { setAuthCallbacks, setTokenGetter } from "@/lib/api";
 
 const fetchMock = jest.fn();
+const pushMock = jest.fn();
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock }),
+}));
 
 function sessionResponse() {
   return {
@@ -22,7 +27,11 @@ function sessionResponse() {
   };
 }
 
-function orderResponse(status: string, expiredAt: string | null = null) {
+function orderResponse(
+  status: string,
+  expiredAt: string | null = null,
+  payment: unknown = null,
+) {
   return {
     ok: true,
     status: 200,
@@ -37,6 +46,7 @@ function orderResponse(status: string, expiredAt: string | null = null) {
         shipping_address: "Jl. Contoh No. 1, Jakarta, DKI Jakarta 12345",
         expired_at: expiredAt,
         created_at: "2026-08-29T10:00:00Z",
+        payment,
         items: [
           { id: "i1", product_id: "p1", product_name: "Buku Kas A5", price: 89000, quantity: 2, subtotal: 178000 },
         ],
@@ -74,6 +84,7 @@ describe("OrderDetail", () => {
     global.fetch = fetchMock as unknown as typeof fetch;
     setTokenGetter(null);
     setAuthCallbacks({});
+    pushMock.mockClear();
   });
 
   it("renders items, total, address, and timeline for PENDING", async () => {
@@ -153,7 +164,12 @@ describe("OrderDetail", () => {
     fetchMock.mockImplementation((url: string) => {
       if (url.includes("/auth/refresh")) return Promise.resolve(sessionResponse());
       if (url.includes("/orders/")) {
-        return Promise.resolve(orderResponse("PENDING", "2026-08-30T23:59:00Z"));
+        return Promise.resolve(
+          orderResponse("PENDING", "2026-08-30T23:59:00Z", {
+            snap_token: "tok",
+            redirect_url: "https://app.sandbox.midtrans.com/snap/v3/redirection/tok",
+          }),
+        );
       }
       return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
     });
@@ -164,6 +180,50 @@ describe("OrderDetail", () => {
     expect(screen.getByText(/Batasi pembayaran/)).toBeInTheDocument();
     // Header (created_at) + deadline → dua elemen berisi "Agustus 2026".
     expect(screen.getAllByText(/Agustus 2026/).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("shows Bayar sekarang for PENDING with payment and navigates to /payment", async () => {
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/auth/refresh")) return Promise.resolve(sessionResponse());
+      if (url.includes("/orders/")) {
+        return Promise.resolve(
+          orderResponse("PENDING", null, {
+            snap_token: "tok",
+            redirect_url: "https://app.sandbox.midtrans.com/snap/v3/redirection/tok",
+          }),
+        );
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
+    });
+    renderDetail();
+
+    const pay = await screen.findByRole("button", { name: "Bayar sekarang" });
+    fireEvent.click(pay);
+
+    expect(pushMock).toHaveBeenCalledWith(
+      "/payment?order_id=o1&redirect_url=" +
+        encodeURIComponent("https://app.sandbox.midtrans.com/snap/v3/redirection/tok"),
+    );
+  });
+
+  it("hides Bayar sekarang when payment is missing", async () => {
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/auth/refresh")) return Promise.resolve(sessionResponse());
+      if (url.includes("/orders/")) {
+        return Promise.resolve(orderResponse("PENDING", null, null));
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
+    });
+    renderDetail();
+
+    await screen.findByText("Detail Pesanan");
+    expect(
+      screen.queryByRole("button", { name: "Bayar sekarang" }),
+    ).not.toBeInTheDocument();
+    // Tombol cancel tetap ada.
+    expect(
+      screen.getByRole("button", { name: "Batalkan pesanan" }),
+    ).toBeInTheDocument();
   });
 
   it("does not show payment deadline when order is not PENDING", async () => {

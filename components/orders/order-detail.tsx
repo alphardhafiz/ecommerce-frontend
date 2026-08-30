@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useOrderDetail, useCancelOrder } from "@/lib/orders";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/contexts/auth";
@@ -104,6 +105,7 @@ function StatusTimeline({
 
 export function OrderDetail({ orderId }: { orderId: string }) {
   const { status: authStatus } = useAuth();
+  const router = useRouter();
   const toast = useToast();
   const { data: order, isLoading, isError, refetch } = useOrderDetail(orderId, {
     // Query setelah auth siap (query tanpa token → 401 UNAUTHORIZED).
@@ -242,7 +244,21 @@ export function OrderDetail({ orderId }: { orderId: string }) {
       </div>
 
       {order.status === "PENDING" && (
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          {/* Bayar sekarang: token dari backend (#51); tanpa token, tombol
+              tidak tampil — fallback info "menunggu pembayaran" (PRD §C.10). */}
+          {order.payment?.redirect_url && (
+            <Button
+              type="button"
+              onClick={() =>
+                router.push(
+                  `/payment?order_id=${encodeURIComponent(order.id)}&redirect_url=${encodeURIComponent(order.payment!.redirect_url!)}`,
+                )
+              }
+            >
+              Bayar sekarang
+            </Button>
+          )}
           <Button
             type="button"
             variant="secondary"
