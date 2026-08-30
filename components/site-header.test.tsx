@@ -12,7 +12,7 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ replace: replaceMock, push: pushMock }),
 }));
 
-function sessionResponse() {
+function sessionResponse(role = "user") {
   return {
     ok: true,
     status: 200,
@@ -21,7 +21,7 @@ function sessionResponse() {
       data: {
         access_token: "t",
         expires_in: 900,
-        user: { id: "1", name: "Budi", role: "user" },
+        user: { id: "1", name: "Budi", role },
       },
       meta: null,
     }),
@@ -100,7 +100,7 @@ describe("SiteHeader auth state", () => {
     expect(trigger).toHaveAttribute("aria-haspopup", "menu");
     fireEvent.click(trigger);
 
-    expect(screen.getByRole("menuitem", { name: "Alamat" })).toHaveAttribute(
+expect(screen.getByRole("menuitem", { name: "Alamat" })).toHaveAttribute(
       "href",
       "/addresses",
     );
@@ -109,7 +109,23 @@ describe("SiteHeader auth state", () => {
       "/orders",
     );
     expect(screen.getByRole("menuitem", { name: "Keluar" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Daftar" })).not.toBeInTheDocument();
+    // Bukan admin → tanpa item Dashboard.
+    expect(
+      screen.queryByRole("menuitem", { name: "Dashboard" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows Dashboard menu item for admin role", async () => {
+    fetchMock.mockResolvedValueOnce(sessionResponse("admin") as Response); // hydrate
+    fetchMock.mockResolvedValueOnce(cartResponse([]) as Response); // cart
+
+    renderHeader();
+
+    fireEvent.click(await screen.findByRole("button", { name: /Budi/ }));
+    expect(screen.getByRole("menuitem", { name: "Dashboard" })).toHaveAttribute(
+      "href",
+      "/admin/dashboard",
+    );
   });
 
   it("calls /auth/logout and returns to anonymous on Keluar", async () => {

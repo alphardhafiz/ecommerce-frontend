@@ -70,7 +70,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 
 ## Fase 7 — Admin (butuh server fase 7)
 
-- [ ] Halaman Dashboard (metric cards, filter periode, chart revenue)
+- [x] Halaman Dashboard (metric cards, filter periode, chart revenue)
 - [ ] Product Management (data table, form CRUD, upload image)
 - [ ] Category Management (CRUD)
 - [ ] User Management (list, toggle status)

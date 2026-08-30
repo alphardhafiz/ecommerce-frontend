@@ -60,6 +60,16 @@ export function AccountMenu() {
           role="menu"
           className="absolute right-0 top-full z-20 mt-2 w-48 rounded-sm border border-taupe bg-paper-raised p-1 shadow-sm"
         >
+          {user?.role === "admin" && (
+            <Link
+              href="/admin/dashboard"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block rounded-sm px-3 py-2 text-[15px] font-semibold text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp"
+            >
+              Dashboard
+            </Link>
+          )}
           <Link
             href="/addresses"
             role="menuitem"
