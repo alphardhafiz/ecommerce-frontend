@@ -36,8 +36,15 @@ const TERMINAL_NOTES: Record<string, string> = {
 
 // Timeline vertikal bergaya item struk (DESIGN §4 signature #3), bukan
 // progress bar horizontal. Status terminal (CANCELLED/EXPIRED) mendapat
-// tampilan khusus agar card status tidak kosong.
-function StatusTimeline({ status }: { status: string }) {
+// tampilan khusus agar card status tidak kosong. Untuk PENDING tampilkan
+// tenggat pembayaran (expired_at dari backend, PRD §C.10).
+function StatusTimeline({
+  status,
+  expiredAt,
+}: {
+  status: string;
+  expiredAt: string | null;
+}) {
   const idx = FLOW.indexOf(status);
 
   if (idx === -1) {
@@ -54,37 +61,44 @@ function StatusTimeline({ status }: { status: string }) {
   }
 
   return (
-    <ol className="flex flex-col gap-3">
-      {FLOW.map((s, i) => {
-        const done = i <= idx;
-        const current = i === idx;
-        return (
-          <li key={s} className="flex items-center gap-3">
-            <span
-              aria-hidden
-              className={`h-3 w-3 rounded-full border-2 ${
-                current
-                  ? "border-stamp bg-stamp"
-                  : done
-                    ? "border-ledger bg-ledger"
-                    : "border-taupe"
-              }`}
-            />
-            <span
-              className={`text-[15px] ${
-                current
-                  ? "font-semibold text-ink"
-                  : done
-                    ? "text-ink"
-                    : "text-taupe-dark"
-              }`}
-            >
-              {STATUS_LABELS[s]}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+    <>
+      <ol className="flex flex-col gap-3">
+        {FLOW.map((s, i) => {
+          const done = i <= idx;
+          const current = i === idx;
+          return (
+            <li key={s} className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className={`h-3 w-3 rounded-full border-2 ${
+                  current
+                    ? "border-stamp bg-stamp"
+                    : done
+                      ? "border-ledger bg-ledger"
+                      : "border-taupe"
+                }`}
+              />
+              <span
+                className={`text-[15px] ${
+                  current
+                    ? "font-semibold text-ink"
+                    : done
+                      ? "text-ink"
+                      : "text-taupe-dark"
+                }`}
+              >
+                {STATUS_LABELS[s]}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {status === "PENDING" && expiredAt && (
+        <p className="mt-4 border-t border-dashed border-taupe pt-3 text-sm text-taupe-dark">
+          Batasi pembayaran: {formatDate(expiredAt)}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -180,7 +194,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             Status
           </h2>
           <div className="mt-4">
-            <StatusTimeline status={order.status} />
+            <StatusTimeline status={order.status} expiredAt={order.expired_at} />
           </div>
         </div>
 

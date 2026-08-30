@@ -22,7 +22,7 @@ function sessionResponse() {
   };
 }
 
-function orderResponse(status: string) {
+function orderResponse(status: string, expiredAt: string | null = null) {
   return {
     ok: true,
     status: 200,
@@ -35,7 +35,7 @@ function orderResponse(status: string) {
         recipient_name: "Budi",
         phone: "08123456789",
         shipping_address: "Jl. Contoh No. 1, Jakarta, DKI Jakarta 12345",
-        expired_at: null,
+        expired_at: expiredAt,
         created_at: "2026-08-29T10:00:00Z",
         items: [
           { id: "i1", product_id: "p1", product_name: "Buku Kas A5", price: 89000, quantity: 2, subtotal: 178000 },
@@ -147,6 +147,33 @@ describe("OrderDetail", () => {
     ).toBeInTheDocument();
     // Tidak ada langkah alur progresif (mis. "Dibayar") di card status.
     expect(screen.queryByText("Dibayar")).not.toBeInTheDocument();
+  });
+
+  it("shows payment deadline from backend for PENDING order", async () => {
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/auth/refresh")) return Promise.resolve(sessionResponse());
+      if (url.includes("/orders/")) {
+        return Promise.resolve(orderResponse("PENDING", "2026-08-30T23:59:00Z"));
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ data: null }) });
+    });
+    renderDetail();
+
+    await screen.findByText("Detail Pesanan");
+    // Deadline dari backend (expired_at), bukan dihitung frontend.
+    expect(screen.getByText(/Batasi pembayaran/)).toBeInTheDocument();
+    // Header (created_at) + deadline → dua elemen berisi "Agustus 2026".
+    expect(screen.getAllByText(/Agustus 2026/).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("does not show payment deadline when order is not PENDING", async () => {
+    mockDetail("PAID");
+    renderDetail();
+
+    await screen.findByText("Detail Pesanan");
+    expect(
+      screen.queryByText(/Batasi pembayaran/),
+    ).not.toBeInTheDocument();
   });
 
   it("shows error with retry for missing/forbidden order", async () => {
