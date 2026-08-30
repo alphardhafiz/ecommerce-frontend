@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 // Response POST /orders/checkout (PRD §C.9). payment masih null — integrasi
@@ -26,5 +26,42 @@ export function useCheckout() {
       }),
     // Item yang di-checkout dihapus dari cart oleh server → refresh.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
+  });
+}
+
+// Payload GET /orders/:id (PRD §J Order Detail). Dipakai halaman
+// /payment/finish untuk menampilkan status otoritatif (PRD §C.10).
+export type OrderDetail = {
+  id: string;
+  status: string;
+  total_amount: number;
+  recipient_name: string;
+  phone: string;
+  shipping_address: string;
+  expired_at: string | null;
+  created_at: string;
+  items: {
+    id: string;
+    product_id: string;
+    product_name: string;
+    price: number;
+    quantity: number;
+    subtotal: number;
+  }[];
+};
+
+async function fetchOrderDetail(id: string): Promise<OrderDetail> {
+  return api.get<OrderDetail>(`/api/orders/${id}`);
+}
+
+export function useOrderDetail(id: string, options?: { enabled?: boolean }) {
+  // retry: 0 — 403/404 (bukan milik user / tidak ada) tidak perlu diulang.
+  return useQuery({
+    queryKey: ["order", id],
+    queryFn: () => fetchOrderDetail(id),
+    // enabled: dipanggil setelah auth siap (query tanpa token → 401
+    // UNAUTHORIZED yang tidak memicu silent refresh).
+    enabled: options?.enabled ?? id !== "",
+    retry: 0,
   });
 }
