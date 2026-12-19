@@ -90,6 +90,32 @@ export function useOrders(page: number) {
   });
 }
 
+export type OrderStatus = "PENDING" | "PAID" | "PROCESSING" | "SHIPPED" | "COMPLETED" | "CANCELLED" | "EXPIRED";
+
+export function useAdminOrders(page: number, status: OrderStatus | "") {
+  const params = new URLSearchParams({ page: String(page), limit: "12" });
+  if (status) params.set("status", status);
+  return useQuery({
+    queryKey: ["admin-orders", page, status],
+    queryFn: () => api.getRaw<OrdersResponse>(`/api/admin/orders?${params}`),
+    retry: 1,
+  });
+}
+
+export function useUpdateOrderStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) =>
+      api.patch<null>(`/api/admin/orders/${id}/status`, { status }),
+    onSuccess: (_data, variables) => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin-orders"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: ["orders"] }),
+      queryClient.invalidateQueries({ queryKey: ["order", variables.id] }),
+    ]),
+  });
+}
+
 // Cancel order PENDING (PRD §C.9). 409 ORDER_CANNOT_BE_CANCELLED bila status
 // sudah bukan PENDING — ditangani pemanggil via ApiError.
 export function useCancelOrder() {

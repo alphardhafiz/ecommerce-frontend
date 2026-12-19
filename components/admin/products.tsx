@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { ProductForm, adminFieldClass, adminPrimaryClass } from "./product-form";
 import { ProductImages, type ReorderResult } from "./product-images";
+import { tableAction } from "./table-action";
 
 type Dialog =
   | { type: "create" }
@@ -212,11 +213,13 @@ export function ProductsAdmin({ query }: { query: AdminProductQuery }) {
                     <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">Rp {new Intl.NumberFormat("id-ID").format(product.price)}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{product.stock}</td>
                     <td className="px-4 py-3"><Badge color={product.is_active ? "ledger" : "error"}>{product.is_active ? "Aktif" : "Nonaktif"}</Badge></td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right">
-                      <button className={actionClass} aria-label={`Edit ${product.name}`} onClick={() => setDialog({ type: "edit", id: product.id })}>Edit</button>
-                      <button className={actionClass} aria-label={`Gambar ${product.name}`} onClick={() => setDialog({ type: "images", id: product.id })}>Gambar</button>
-                      <button className={actionClass} aria-label={`${product.is_active ? "Nonaktifkan" : "Aktifkan"} ${product.name}`} onClick={() => setDialog({ type: "status", product })}>{product.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
-                      <button className={actionClass + " !text-error"} aria-label={`Hapus ${product.name}`} onClick={() => setDialog({ type: "delete", product })}>Hapus</button>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <button className={tableAction.neutral} aria-label={`Edit ${product.name}`} onClick={() => setDialog({ type: "edit", id: product.id })}>Edit</button>
+                        <button className={tableAction.neutral} aria-label={`Gambar ${product.name}`} onClick={() => setDialog({ type: "images", id: product.id })}>Gambar</button>
+                        <button className={product.is_active ? tableAction.danger : tableAction.primary} aria-label={`${product.is_active ? "Nonaktifkan" : "Aktifkan"} ${product.name}`} onClick={() => setDialog({ type: "status", product })}>{product.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
+                        <button className={tableAction.danger} aria-label={`Hapus ${product.name}`} onClick={() => setDialog({ type: "delete", product })}>Hapus</button>
+                      </div>
                     </td>
                   </tr>
                 ))}

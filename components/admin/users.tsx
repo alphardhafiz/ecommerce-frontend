@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { tableAction } from "./table-action";
 
 export function UsersAdmin() {
   const [page, setPage] = useState(1);
@@ -145,7 +146,7 @@ export function UsersAdmin() {
                         aria-label={`${user.status === "active" ? "Nonaktifkan" : "Aktifkan"} ${user.name}`}
                         disabled={updateStatus.isPending || isFetching}
                         onClick={() => setSelectedUser(user)}
-                        className="min-h-11 rounded-sm px-2 text-sm font-medium text-ledger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ledger disabled:opacity-40"
+                        className={user.status === "active" ? tableAction.danger : tableAction.primary}
                       >
                         {updateStatus.isPending && updateStatus.variables?.id === user.id
                           ? "Menyimpan…"

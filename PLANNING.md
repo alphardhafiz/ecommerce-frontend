@@ -75,7 +75,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 - [x] T2b: Drag-and-drop urutan gambar produk dan primary otomatis (#36)
 - [x] Category Management (CRUD)
 - [x] User Management (list, toggle status)
-- [ ] Order Management (list semua, filter status, update status)
+- [x] Order Management (list semua, filter status, update status)
 - [ ] Guard: seluruh /admin wajib role admin
 
 **DoD (PRD §U.7 + §J):** semua halaman admin berfungsi sesuai permission matrix PRD §B.

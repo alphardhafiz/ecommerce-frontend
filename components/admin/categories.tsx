@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { tableAction } from "./table-action";
 
 const nameSchema = z.object({
   name: z.string().trim().min(1, "Nama wajib diisi"),
@@ -230,20 +231,22 @@ export function CategoriesAdmin() {
                       {c.slug}
                     </td>
                     <td className="px-5 py-3 text-right">
+                      <div className="flex flex-wrap justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => { setEditing(c); setFormOpen(true); }}
-                        className="text-sm font-medium text-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ledger"
+                        className={tableAction.neutral}
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleting(c)}
-                        className="ml-4 text-sm font-medium text-error underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ledger"
+                        className={tableAction.danger}
                       >
                         Hapus
                       </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
