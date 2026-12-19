@@ -76,7 +76,7 @@ Pecahan task per fase mengikuti PRD §U (Development Roadmap) dan PRD §J (halam
 - [x] Category Management (CRUD)
 - [x] User Management (list, toggle status)
 - [x] Order Management (list semua, filter status, update status)
-- [ ] Guard: seluruh /admin wajib role admin
+- [x] Guard: seluruh /admin wajib role admin
 
 **DoD (PRD §U.7 + §J):** semua halaman admin berfungsi sesuai permission matrix PRD §B.
 

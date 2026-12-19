@@ -1,14 +1,17 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { RequireAdmin, RequireAuth } from "./guard";
-import { AuthProvider } from "@/contexts/auth";
+import { AuthProvider, useAuth } from "@/contexts/auth";
 import { setAuthCallbacks, setTokenGetter } from "@/lib/api";
+import AdminLayout from "@/app/admin/layout";
 
 const fetchMock = jest.fn();
 const replaceMock = jest.fn();
+let mockPathname = "/cart";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ replace: replaceMock }),
-  usePathname: () => "/cart",
+  usePathname: () => mockPathname,
 }));
 
 function sessionResponse(role: string) {
@@ -46,6 +49,7 @@ function renderGuarded(node: React.ReactNode) {
 
 describe("RequireAuth", () => {
   beforeEach(() => {
+    mockPathname = "/cart";
     fetchMock.mockReset();
     global.fetch = fetchMock as unknown as typeof fetch;
     replaceMock.mockClear();
@@ -84,6 +88,7 @@ describe("RequireAuth", () => {
 
 describe("RequireAdmin", () => {
   beforeEach(() => {
+    mockPathname = "/cart";
     fetchMock.mockReset();
     global.fetch = fetchMock as unknown as typeof fetch;
     replaceMock.mockClear();
@@ -133,6 +138,57 @@ describe("RequireAdmin", () => {
   });
 });
 
+function AdminPage() {
+  const { logout } = useAuth();
+  useEffect(() => {
+    void fetch("/api/admin/dashboard");
+  }, []);
+
+  return <><div>Isi dashboard</div><button onClick={() => void logout()}>Logout</button></>;
+}
+
+describe("admin layout access", () => {
+  beforeEach(() => {
+    mockPathname = "/admin/dashboard";
+    fetchMock.mockReset();
+    global.fetch = fetchMock as unknown as typeof fetch;
+    replaceMock.mockClear();
+    setTokenGetter(null);
+    setAuthCallbacks({});
+  });
+
+  it("preserves the admin destination for a guest without fetching admin data", async () => {
+    fetchMock.mockResolvedValueOnce(anonymousResponse() as Response);
+    renderGuarded(<AdminLayout><AdminPage /></AdminLayout>);
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/login?redirect=%2Fadmin%2Fdashboard"));
+    expect(screen.queryByText("Isi dashboard")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("redirects a regular user before mounting the admin page", async () => {
+    fetchMock.mockResolvedValueOnce(sessionResponse("user") as Response);
+    renderGuarded(<AdminLayout><AdminPage /></AdminLayout>);
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
+    expect(screen.queryByText("Isi dashboard")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the admin page and hides it after logout", async () => {
+    fetchMock.mockResolvedValueOnce(sessionResponse("admin") as Response);
+    fetchMock.mockResolvedValueOnce({ ok: true } as Response);
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ success: true, data: null }) } as Response);
+    renderGuarded(<AdminLayout><AdminPage /></AdminLayout>);
+
+    expect(await screen.findByText("Isi dashboard")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/api/admin/dashboard");
+    fireEvent.click(screen.getByRole("button", { name: "Logout" }));
+    await waitFor(() => expect(screen.queryByText("Isi dashboard")).not.toBeInTheDocument());
+    expect(replaceMock).toHaveBeenCalledWith("/login?redirect=%2Fadmin%2Fdashboard");
+  });
+});
+
 // Test loading diletakkan terakhir: fetch yang tak pernah settle mewarisi
 // refreshPromise module-level; diletakkan di akhir agar tidak mengotori test lain.
 describe("RequireAuth loading", () => {
@@ -148,12 +204,14 @@ describe("RequireAuth loading", () => {
     fetchMock.mockReturnValue(new Promise(() => {}));
 
     renderGuarded(
-      <RequireAuth>
-        <div>rahasia</div>
-      </RequireAuth>,
+      <>
+        <RequireAuth><div>rahasia</div></RequireAuth>
+        <RequireAdmin><div>admin</div></RequireAdmin>
+      </>,
     );
 
     expect(screen.queryByText("rahasia")).not.toBeInTheDocument();
+    expect(screen.queryByText("admin")).not.toBeInTheDocument();
     expect(replaceMock).not.toHaveBeenCalled();
   });
 });
