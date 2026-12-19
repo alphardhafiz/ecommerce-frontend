@@ -17,6 +17,31 @@
   --font-mono: var(--font-plex-mono);
 }
 
+@layer base {
+  :where(
+    button,
+    a[href],
+    select,
+    summary,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+    [role="button"],
+    [role="link"],
+    label:has(input:is([type="checkbox"], [type="radio"]))
+  ) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  label:has(input:is([type="checkbox"], [type="radio"]):disabled) {
+    cursor: not-allowed;
+  }
+
+  input[type="file"]::file-selector-button {
+    cursor: inherit;
+  }
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);

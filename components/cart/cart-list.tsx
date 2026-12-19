@@ -20,7 +20,7 @@ function formatPrice(price: number): string {
 }
 
 const stepperClass =
-  "flex h-9 w-9 items-center justify-center border border-ink text-ink transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp disabled:pointer-events-none disabled:opacity-40";
+  "flex h-9 w-9 items-center justify-center border border-ink text-ink transition-colors not-disabled:hover:bg-ink not-disabled:hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stamp disabled:opacity-40";
 
 function CartRow({
   item,

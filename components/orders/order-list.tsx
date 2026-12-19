@@ -115,7 +115,7 @@ export function OrderList({ initialPage }: { initialPage: number }) {
               type="button"
               disabled={page <= 1}
               onClick={() => updatePage(page - 1)}
-              className="rounded-sm border border-ink px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-paper disabled:pointer-events-none disabled:opacity-40"
+              className="rounded-sm border border-ink px-4 py-2 text-sm font-medium text-ink transition-colors not-disabled:hover:bg-ink not-disabled:hover:text-paper disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -126,7 +126,7 @@ export function OrderList({ initialPage }: { initialPage: number }) {
               type="button"
               disabled={page >= totalPages}
               onClick={() => updatePage(page + 1)}
-              className="rounded-sm border border-ink px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-paper disabled:pointer-events-none disabled:opacity-40"
+              className="rounded-sm border border-ink px-4 py-2 text-sm font-medium text-ink transition-colors not-disabled:hover:bg-ink not-disabled:hover:text-paper disabled:opacity-40"
             >
               Berikutnya
             </button>
